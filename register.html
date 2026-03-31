@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đăng ký - Skibidi Quiz 9A</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #9333ea;
+      --secondary: #ec4899;
+      --success: #10b981;
+    }
+
+    /* Giữ nguyên CSS giống trang đăng ký trước đó (mình copy lại để đầy đủ) */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .register-container {
+      background: white;
+      max-width: 480px;
+      width: 100%;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .register-header {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      padding: 40px 30px;
+      text-align: center;
+      color: white;
+    }
+    .register-header h1 { font-size: 32px; font-weight: 800; }
+    .role-tabs { display: flex; background: #f1f5f9; }
+    .role-tab {
+      flex: 1; padding: 16px; text-align: center; font-weight: 600;
+      cursor: pointer; border-bottom: 4px solid transparent;
+    }
+    .role-tab.active {
+      background: white; color: var(--primary); border-bottom: 4px solid var(--primary);
+    }
+    .register-body { padding: 40px 35px 50px; }
+    .input-group { position: relative; margin-bottom: 22px; }
+    .input-group i {
+      position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+      color: #64748b; font-size: 18px;
+    }
+    .input-group input {
+      width: 100%; padding: 16px 18px 16px 52px;
+      border: 2px solid #e2e8f0; border-radius: 14px; font-size: 17px;
+    }
+    .input-group input:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 4px rgba(147,51,234,0.15);
+    }
+    .register-btn {
+      width: 100%; padding: 16px; background: linear-gradient(90deg, var(--success), #3b82f6);
+      color: white; border: none; border-radius: 14px; font-size: 18px; font-weight: 700;
+      cursor: pointer; margin-top: 10px;
+    }
+    .alert { padding: 12px 16px; margin-bottom: 20px; border-radius: 10px; display: none; font-size: 15px; }
+    .alert.error { background: #fee2e2; color: #ef4444; }
+    .alert.success { background: #d1fae5; color: #10b981; }
+    .links { margin-top: 25px; text-align: center; }
+    .back-link, .login-link { margin: 8px 0; text-decoration: none; }
+    .back-link { color: #64748b; }
+    .login-link { color: var(--primary); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="register-container">
+    <div class="register-header">
+      <h1>Skibidi Quiz 9A</h1>
+      <p>Tạo tài khoản mới</p>
+    </div>
+
+    <div class="role-tabs">
+      <div class="role-tab active" data-role="student" id="studentTab">
+        <i class="fas fa-user-graduate"></i> Học sinh
+      </div>
+      <div class="role-tab" data-role="teacher" id="teacherTab">
+        <i class="fas fa-chalkboard-teacher"></i> Giáo viên
+      </div>
+    </div>
+
+    <div class="register-body">
+      <div id="errorAlert" class="alert error"></div>
+      <div id="successAlert" class="alert success"></div>
+
+      <form id="registerForm">
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <input type="text" id="username" placeholder="Tên đăng nhập" required />
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="email" placeholder="Email" required />
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" required />
+        </div>
+
+        <div class="input-group" id="teacherCodeGroup" style="display: none;">
+          <i class="fas fa-key"></i>
+          <input type="text" id="teacherCode" placeholder="Mã kích hoạt Giáo viên" />
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="confirmPassword" placeholder="Nhập lại mật khẩu" required />
+        </div>
+
+        <button type="submit" class="register-btn" id="registerButton">
+          <span id="btnText">Tạo tài khoản</span>
+        </button>
+      </form>
+
+      <div class="links">
+        <a href="trangchu.html" class="back-link">← Quay lại trang chủ</a><br>
+        <a href="login.html" class="login-link">Đã có tài khoản? Đăng nhập</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === CẤU HÌNH MÃ GIÁO VIÊN (bạn thay đổi ở đây) ===
+    const TEACHER_ACTIVATION_CODE = "SKIBIDI9A2026";   // ← Thay bằng mã bạn muốn (khó đoán hơn)
+
+    const form = document.getElementById('registerForm');
+    const errorAlert = document.getElementById('errorAlert');
+    const successAlert = document.getElementById('successAlert');
+    const teacherCodeGroup = document.getElementById('teacherCodeGroup');
+    const registerButton = document.getElementById('registerButton');
+    const btnText = document.getElementById('btnText');
+
+    let currentRole = 'student';
+
+    // Chuyển tab
+    document.getElementById('studentTab').addEventListener('click', () => {
+      currentRole = 'student';
+      document.getElementById('studentTab').classList.add('active');
+      document.getElementById('teacherTab').classList.remove('active');
+      teacherCodeGroup.style.display = 'none';
+    });
+
+    document.getElementById('teacherTab').addEventListener('click', () => {
+      currentRole = 'teacher';
+      document.getElementById('teacherTab').classList.add('active');
+      document.getElementById('studentTab').classList.remove('active');
+      teacherCodeGroup.style.display = 'block';
+    });
+
+    function showAlert(msg, type = 'error') {
+      const alertEl = type === 'error' ? errorAlert : successAlert;
+      alertEl.textContent = msg;
+      alertEl.style.display = 'block';
+      setTimeout(() => alertEl.style.display = 'none', 5000);
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const confirmPassword = document.getElementById('confirmPassword').value.trim();
+      const teacherCode = document.getElementById('teacherCode') ? document.getElementById('teacherCode').value.trim() : '';
+
+      if (!username || !email || !password || !confirmPassword) {
+        showAlert("Vui lòng điền đầy đủ thông tin!");
+        return;
+      }
+      if (password.length < 6) {
+        showAlert("Mật khẩu phải có ít nhất 6 ký tự!");
+        return;
+      }
+      if (password !== confirmPassword) {
+        showAlert("Mật khẩu nhập lại không khớp!");
+        return;
+      }
+
+      // Kiểm tra mã giáo viên nếu chọn vai trò Giáo viên
+      if (currentRole === 'teacher') {
+        if (!teacherCode) {
+          showAlert("Vui lòng nhập mã kích hoạt Giáo viên!");
+          return;
+        }
+        if (teacherCode !== TEACHER_ACTIVATION_CODE) {
+          showAlert("Mã kích hoạt Giáo viên không đúng!");
+          return;
+        }
+      }
+
+      let users = JSON.parse(localStorage.getItem('users')) || {};
+
+      if (users[username]) {
+        showAlert("Tên đăng nhập đã tồn tại!");
+        return;
+      }
+
+      // Tạo tài khoản
+      btnText.textContent = "Đang tạo...";
+      registerButton.disabled = true;
+
+      users[username] = {
+        email: email,
+        password: password,
+        role: currentRole,
+        createdAt: new Date().toISOString()
+      };
+
+      localStorage.setItem('users', JSON.stringify(users));
+
+      setTimeout(() => {
+        showAlert(`🎉 Đăng ký thành công với vai trò ${currentRole === 'teacher' ? 'Giáo viên' : 'Học sinh'}!`, 'success');
+        setTimeout(() => window.location.href = "login.html", 1800);
+      }, 800);
+    });
+  </script>
+</body>
+</html>

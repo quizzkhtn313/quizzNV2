@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕸️ LƯỚI THỨC ĂN ULTRA PRO+ - Lâm Đồng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        body { font-family: system-ui; }
+        #workspace {
+            background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('https://source.unsplash.com/1600x900/?dalat-coffee-forest');
+            background-size: cover; position: relative; overflow: hidden;
+        }
+        .node {
+            position: absolute; width: 92px; height: 92px; border-radius: 9999px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 48px; box-shadow: 0 15px 20px -5px rgb(0 0 0 / 0.4);
+            user-select: none; cursor: move; transition: all 0.25s;
+        }
+        .node .qty { font-size: 18px; font-weight: bold; color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.7); margin-top: -6px; }
+        .node:hover { transform: scale(1.15); }
+        svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .arrow { stroke: #166534; stroke-width: 7; stroke-linecap: round; marker-end: url(#arrowhead); }
+        .tooltip { position: absolute; background: rgba(0,0,0,0.85); color: white; padding: 8px 14px; border-radius: 10px; font-size: 13px; pointer-events: none; z-index: 100; display: none; }
+    </style>
+</head>
+<body class="bg-green-50">
+<div class="max-w-[1480px] mx-auto p-6">
+    <h1 class="text-4xl font-bold text-center text-green-800 mb-1">🕸️ LƯỚI THỨC ĂN ULTRA PRO+</h1>
+    <p class="text-center text-green-600 mb-8">Hệ sinh thái rừng cà phê Lâm Đồng - Simulation đầy đủ</p>
+
+    <div class="flex gap-6">
+        <!-- Sidebar -->
+        <div class="w-80 bg-white rounded-3xl shadow-2xl p-6 h-fit">
+            <h2 class="font-bold text-2xl mb-6 text-green-700">🐾 12 loài Lâm Đồng</h2>
+            <div id="sidebar" class="grid grid-cols-2 gap-3"></div>
+
+            <div class="mt-8 border-t pt-6">
+                <h3 class="font-bold mb-4 text-lg">🌡️ Tác động môi trường</h3>
+                <div class="space-y-6">
+                    <div><label class="block text-sm mb-1">Thuốc trừ sâu <span id="pestVal" class="font-mono text-red-600">0</span>%</label>
+                        <input type="range" id="pestSlider" min="0" max="100" value="0" class="w-full accent-red-600" oninput="document.getElementById('pestVal').textContent=this.value">
+                    </div>
+                    <div><label class="block text-sm mb-1">Hạn hán <span id="droughtVal" class="font-mono text-amber-600">0</span>%</label>
+                        <input type="range" id="droughtSlider" min="0" max="100" value="0" class="w-full accent-amber-600" oninput="document.getElementById('droughtVal').textContent=this.value">
+                    </div>
+                    <div><label class="block text-sm mb-1">Tăng nhiệt độ <span id="heatVal" class="font-mono text-orange-600">0</span>°C</label>
+                        <input type="range" id="heatSlider" min="0" max="5" value="0" class="w-full accent-orange-600" oninput="document.getElementById('heatVal').textContent=this.value">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 space-y-3">
+                <button onclick="startRealtimeSim()" id="simBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-bold text-xl shadow flex items-center justify-center gap-2">▶️ Chạy Sinh thái Realtime</button>
+                <button onclick="stopSim()" class="w-full bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl font-bold">⏹️ Dừng</button>
+                <button onclick="loadSampleSystem()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-2xl font-bold">🌟 Lưới mẫu Lâm Đồng</button>
+                <button onclick="runSimulation()" class="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-2xl font-bold">▶️ Animation bay thức ăn</button>
+                <button onclick="analyzeSystem()" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-4 rounded-2xl font-bold">📊 Phân tích hệ thống</button>
+                <button onclick="exportPNG()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 rounded-2xl font-bold">📸 Export PNG</button>
+                <button onclick="resetAll()" class="w-full bg-gray-600 hover:bg-gray-700 text-white py-4 rounded-2xl font-bold">🔄 Reset tất cả</button>
+            </div>
+        </div>
+
+        <!-- Workspace + Chart -->
+        <div class="flex-1 flex flex-col gap-6">
+            <div id="workspace" class="h-[620px] rounded-3xl shadow-2xl relative border-8 border-green-900">
+                <svg id="edges" width="100%" height="100%"></svg>
+                <div id="tooltip" class="tooltip"></div>
+            </div>
+
+            <!-- Chart -->
+            <div class="bg-white rounded-3xl shadow-xl p-5">
+                <h3 class="font-bold text-lg mb-3">📈 Số lượng quần thể realtime</h3>
+                <canvas id="popChart" class="w-full h-52"></canvas>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap gap-4 justify-center text-sm">
+                <div class="flex items-center gap-2"><span class="text-2xl">🌳</span> Sản xuất</div>
+                <div class="flex items-center gap-2"><span class="text-2xl">🐛</span> Tiêu thụ bậc 1</div>
+                <div class="flex items-center gap-2"><span class="text-2xl">🐦</span> Tiêu thụ bậc 2-3</div>
+                <div class="flex items-center gap-2"><span class="text-2xl">🍂</span> Phân hủy</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const species = [
+    {id:'coffee', emoji:'🌳', name:'Cây cà phê', color:'#166534', role:'Sản xuất'},
+    {id:'banana', emoji:'🌴', name:'Cây chuối', color:'#4ade80', role:'Sản xuất'},
+    {id:'leaf', emoji:'🍂', name:'Lá mục', color:'#78350f', role:'Phân hủy'},
+    {id:'caterpillar', emoji:'🐛', name:'Sâu hại', color:'#854d0e', role:'Tiêu thụ bậc 1'},
+    {id:'butterfly', emoji:'🦋', name:'Bướm', color:'#ec4899', role:'Tiêu thụ bậc 1'},
+    {id:'bee', emoji:'🐝', name:'Ong', color:'#eab308', role:'Tiêu thụ bậc 1'},
+    {id:'spider', emoji:'🕷️', name:'Nhện', color:'#64748b', role:'Tiêu thụ bậc 2'},
+    {id:'ant', emoji:'🐜', name:'Kiến', color:'#f59e0b', role:'Tiêu thụ bậc 2'},
+    {id:'bird', emoji:'🐦', name:'Chim sâu', color:'#1e40af', role:'Tiêu thụ bậc 2-3'},
+    {id:'mouse', emoji:'🐭', name:'Chuột đồng', color:'#6b7280', role:'Tiêu thụ bậc 2'},
+    {id:'civet', emoji:'🦝', name:'Cầy hương', color:'#7c3aed', role:'Tiêu thụ bậc 3'},
+    {id:'eagle', emoji:'🦅', name:'Đại bàng', color:'#334155', role:'Tiêu thụ bậc 4'}
+];
+
+let nodes = [], edges = [], selected = null, draggingNode = null, offsetX, offsetY;
+let simInterval = null, chart = null, time = 0;
+
+const workspace = document.getElementById('workspace');
+const tooltip = document.getElementById('tooltip');
+
+function createSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    species.forEach(sp => {
+        const div = document.createElement('div');
+        div.className = `flex flex-col items-center p-3 bg-white border-2 border-green-200 hover:border-green-600 rounded-2xl cursor-grab active:cursor-grabbing`;
+        div.draggable = true;
+        div.innerHTML = `<div class="text-6xl mb-1">${sp.emoji}</div><div class="font-semibold text-center text-sm">${sp.name}</div>`;
+        div.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', sp.id));
+        sidebar.appendChild(div);
+    });
+}
+
+workspace.addEventListener('dragover', e => e.preventDefault());
+workspace.addEventListener('drop', e => {
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text/plain');
+    const sp = species.find(s => s.id === id);
+    if (sp) addNode(sp, e.offsetX - 46, e.offsetY - 46);
+});
+
+function addNode(sp, x, y) {
+    const node = document.createElement('div');
+    node.className = 'node';
+    node.style.backgroundColor = sp.color;
+    node.style.left = x + 'px';
+    node.style.top = y + 'px';
+    node.innerHTML = `<span>${sp.emoji}</span><div class="qty">80</div>`;
+    node.dataset.id = sp.id + Date.now();
+    node.dataset.name = sp.name;
+    node.dataset.emoji = sp.emoji;
+    node.dataset.role = sp.role;
+    node.dataset.quantity = 80;
+
+    node.addEventListener('mousedown', startDrag);
+    node.addEventListener('click', () => selectNode(node));
+    node.addEventListener('dblclick', () => { node.remove(); nodes = nodes.filter(n => n !== node); redrawEdges(); updateChart(); });
+    node.addEventListener('contextmenu', e => { e.preventDefault(); showInfo(node); });
+    node.addEventListener('mouseenter', showTooltip);
+    node.addEventListener('mouseleave', () => tooltip.style.display = 'none');
+
+    workspace.appendChild(node);
+    nodes.push(node);
+    updateChart();
+}
+
+function startDrag(e) {
+    draggingNode = e.currentTarget;
+    const rect = workspace.getBoundingClientRect();
+    offsetX = e.clientX - rect.left - draggingNode.offsetLeft;
+    offsetY = e.clientY - rect.top - draggingNode.offsetTop;
+    document.addEventListener('mousemove', onDrag);
+    document.addEventListener('mouseup', stopDrag);
+}
+
+function onDrag(e) {
+    if (!draggingNode) return;
+    const rect = workspace.getBoundingClientRect();
+    let x = e.clientX - rect.left - offsetX;
+    let y = e.clientY - rect.top - offsetY;
+    x = Math.max(20, Math.min(x, rect.width - 100));
+    y = Math.max(20, Math.min(y, rect.height - 100));
+    draggingNode.style.left = x + 'px';
+    draggingNode.style.top = y + 'px';
+    redrawEdges();
+}
+
+function stopDrag() {
+    document.removeEventListener('mousemove', onDrag);
+    document.removeEventListener('mouseup', stopDrag);
+    draggingNode = null;
+}
+
+function selectNode(node) {
+    if (selected === node) { selected = null; node.style.boxShadow = ''; return; }
+    if (selected) {
+        edges.push({from: selected, to: node});
+        redrawEdges();
+        selected.style.boxShadow = '';
+        selected = null;
+    } else {
+        selected = node;
+        node.style.boxShadow = '0 0 0 8px #86efac';
+    }
+}
+
+function redrawEdges() {
+    const svg = document.getElementById('edges');
+    svg.innerHTML = `<defs><marker id="arrowhead" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><polygon points="0 0, 12 5, 0 10" fill="#166534"/></marker></defs>`;
+    edges.forEach(edge => {
+        const f = edge.from.getBoundingClientRect();
+        const t = edge.to.getBoundingClientRect();
+        const wr = workspace.getBoundingClientRect();
+        const x1 = f.left + f.width/2 - wr.left;
+        const y1 = f.top + f.height/2 - wr.top;
+        const x2 = t.left + t.width/2 - wr.left;
+        const y2 = t.top + t.height/2 - wr.top;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+        line.setAttribute("class", "arrow");
+        svg.appendChild(line);
+    });
+}
+
+function showTooltip(e) {
+    tooltip.style.display = 'block';
+    tooltip.style.left = (e.pageX + 20) + 'px';
+    tooltip.style.top = (e.pageY + 10) + 'px';
+    tooltip.innerHTML = `${e.currentTarget.dataset.emoji} <b>${e.currentTarget.dataset.name}</b><br><span class="text-emerald-400">${e.currentTarget.dataset.role}</span>`;
+}
+
+function showInfo(node) {
+    const facts = {
+        coffee: 'Cây cà phê Lâm Đồng chiếm 70% sản lượng VN. Ong thụ phấn tăng năng suất 30%.',
+        civet: 'Cầy hương ăn quả cà phê chín → tạo ra cà phê chồn nổi tiếng thế giới.',
+        bee: 'Ong giúp thụ phấn cho cà phê, thiếu ong năng suất giảm mạnh.',
+        bird: 'Chim sâu kiểm soát sâu hại tự nhiên, rất quan trọng cho nông dân Lâm Đồng.'
+    };
+    alert(`🧬 ${node.dataset.name}\n\n${facts[node.dataset.id.split('-')[0]] || 'Loài quan trọng trong hệ sinh thái cà phê.'}\nSố lượng hiện tại: ${node.dataset.quantity}`);
+}
+
+function loadSampleSystem() {
+    resetAll();
+    const samplePos = [
+        {sp: species[0], x:180, y:220}, {sp: species[1], x:420, y:150},
+        {sp: species[3], x:320, y:320}, {sp: species[5], x:550, y:280},
+        {sp: species[8], x:480, y:480}, {sp: species[10], x:750, y:380},
+        {sp: species[11], x:820, y:520}
+    ];
+    samplePos.forEach(s => addNode(s.sp, s.x, s.y));
+    setTimeout(() => {
+        const n = nodes;
+        edges = [{from:n[0],to:n[2]},{from:n[0],to:n[3]},{from:n[2],to:n[4]},{from:n[3],to:n[4]},{from:n[4],to:n[5]},{from:n[5],to:n[6]}];
+        redrawEdges();
+    }, 200);
+}
+
+function runSimulation() {
+    if (nodes.length < 3) return alert("Thêm ít nhất 3 loài đi bro!");
+    edges.forEach((edge, i) => {
+        setTimeout(() => {
+            const food = document.createElement('div');
+            food.textContent = edge.from.dataset.emoji;
+            food.style.position = 'absolute'; food.style.fontSize = '28px';
+            food.style.transition = 'all 1.2s cubic-bezier(0.4,0,0.2,1)';
+            food.style.left = edge.from.style.left; food.style.top = edge.from.style.top;
+            workspace.appendChild(food);
+            setTimeout(() => {
+                food.style.left = edge.to.style.left;
+                food.style.top = edge.to.style.top;
+                food.style.transform = 'scale(0.3) rotate(20deg)';
+                food.style.opacity = '0';
+            }, 50);
+            setTimeout(() => food.remove(), 1300);
+        }, i * 180);
+    });
+    const hasProducer = nodes.some(n => n.dataset.role.includes('Sản xuất'));
+    alert(hasProducer ? "✅ Mô phỏng hoàn tất!\nThức ăn đang di chuyển theo lưới." : "❌ HỆ SINH THÁI SỤP ĐỔ!\nKhông có cây xanh (producer) → mọi loài sẽ chết dần.");
+}
+
+function analyzeSystem() {
+    const producers = nodes.filter(n => n.dataset.role.includes('Sản xuất')).length;
+    const level1 = nodes.filter(n => n.dataset.role.includes('bậc 1')).length;
+    const top = nodes.filter(n => n.dataset.role.includes('bậc 3') || n.dataset.role.includes('bậc 4')).length;
+    let msg = `📊 PHÂN TÍCH HỆ SINH THÁI\n\n🌳 Producer: ${producers} loài\n🐛 Tiêu thụ bậc 1: ${level1} loài\n🦅 Tiêu thụ cao: ${top} loài\n\n`;
+    if (producers === 0) msg += "❌ Không có cây → Hệ sẽ sụp đổ hoàn toàn!";
+    else if (producers < 2) msg += "⚠️ Nên thêm cây che bóng để ổn định hơn.";
+    else msg += "✅ Hệ cân bằng tốt! Giống rừng cà phê Lâm Đồng thật.";
+    alert(msg);
+}
+
+function startRealtimeSim() {
+    if (simInterval) return;
+    document.getElementById('simBtn').innerHTML = '⏸️ Đang chạy realtime...';
+    simInterval = setInterval(() => {
+        time++;
+        edges.forEach(edge => {
+            let preyQ = parseInt(edge.from.dataset.quantity);
+            let predQ = parseInt(edge.to.dataset.quantity);
+            if (preyQ > 5) {
+                edge.from.dataset.quantity = preyQ - 5;
+                edge.to.dataset.quantity = Math.min(250, predQ + 2);
+                edge.from.querySelector('.qty').textContent = edge.from.dataset.quantity;
+                edge.to.querySelector('.qty').textContent = edge.to.dataset.quantity;
+            }
+        });
+        applyEnvironment();
+        updateChart();
+        redrawEdges();
+    }, 650);
+}
+
+function stopSim() {
+    clearInterval(simInterval);
+    simInterval = null;
+    document.getElementById('simBtn').innerHTML = '▶️ Chạy Sinh thái Realtime';
+}
+
+function applyEnvironment() {
+    const pest = parseInt(document.getElementById('pestSlider').value);
+    const drought = parseInt(document.getElementById('droughtSlider').value);
+    const heat = parseInt(document.getElementById('heatSlider').value);
+    nodes.forEach(n => {
+        let q = parseInt(n.dataset.quantity);
+        if (n.dataset.role.includes('1')) q = Math.max(0, q - Math.floor(pest/10));
+        if (n.dataset.role.includes('Sản xuất')) q = Math.max(0, q - Math.floor(drought/8));
+        if (n.dataset.role.includes('Tiêu thụ')) q = Math.max(0, q - heat*3);
+        n.dataset.quantity = q;
+        n.querySelector('.qty').textContent = q;
+    });
+}
+
+function updateChart() {
+    if (!chart) {
+        const ctx = document.getElementById('popChart').getContext('2d');
+        chart = new Chart(ctx, { type: 'line', data: { labels: [], datasets: [] }, options: { animation: false, scales: { y: { beginAtZero: true } } } });
+    }
+    if (chart.data.datasets.length === 0) {
+        chart.data.datasets = nodes.map(n => ({
+            label: n.dataset.name,
+            data: [],
+            borderColor: n.style.backgroundColor,
+            tension: 0.4
+        }));
+    }
+    chart.data.labels.push(time);
+    chart.data.datasets.forEach(ds => {
+        const node = nodes.find(n => n.dataset.name === ds.label);
+        ds.data.push(node ? parseInt(node.dataset.quantity) : 0);
+    });
+    if (chart.data.labels.length > 40) {
+        chart.data.labels.shift();
+        chart.data.datasets.forEach(ds => ds.data.shift());
+    }
+    chart.update('none');
+}
+
+function exportPNG() {
+    html2canvas(document.querySelector('.flex-1')).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'luoi-thuc-an-lam-dong.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    });
+}
+
+function resetAll() {
+    nodes.forEach(n => n.remove());
+    nodes = []; edges = [];
+    redrawEdges();
+    if (chart) { chart.data.labels = []; chart.data.datasets = []; chart.update(); }
+    time = 0;
+}
+
+// Khởi tạo
+window.onload = () => {
+    createSidebar();
+    setTimeout(() => {
+        addNode(species[0], 200, 250);
+        addNode(species[3], 500, 300);
+    }, 300);
+};
+</script>
+</body>
+</html>

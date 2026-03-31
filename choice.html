@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chọn Tùy Chọn — Creative Quiz</title>
+  <link rel="stylesheet" href="csss.css" />
+  <style>
+    /* Hình nền gradient với hiệu ứng mờ */
+    body {
+      background: linear-gradient(135deg, #1a2a6c, #b21f66, #fdbb2d);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif; /* Thêm font mượt mà nếu chưa có */
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Thêm style cho ô vui vẻ chứa nút trở lại */
+    .fun-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 320px;
+      margin: 40px auto; /* Tăng margin để cách xa hơn và đảm bảo căn giữa */
+      padding: 20px;
+      background: linear-gradient(135deg, #ff7e5f, #feb47b);
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      animation: bounce 1.5s infinite;
+      position: relative;
+      text-align: center; /* Đảm bảo text và nút căn giữa */
+    }
+
+    /* Hiệu ứng nảy */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Style cho nút trong ô */
+    .fun-box .btn {
+      background: #fff;
+      color: #ff7e5f;
+      font-weight: bold;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      z-index: 1; /* Đảm bảo nút nổi lên */
+      width: 100%;
+      max-width: 200px;
+    }
+
+    .fun-box .btn:hover {
+      transform: scale(1.1);
+      background: #feb47b;
+      color: #fff;
+    }
+
+    /* Thêm icon vui nhộn */
+    .fun-box::before {
+      content: "🏠"; /* Icon nhà cho trở lại */
+      font-size: 30px;
+      margin-right: 10px;
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* Điều chỉnh layout cho 3 nút chính - Đảm bảo căn giữa hoàn hảo */
+    .choice-buttons {
+      display: flex;
+      justify-content: center; /* Căn giữa toàn bộ nhóm */
+      align-items: flex-start; /* Căn đầu theo chiều dọc để tránh lệch nếu chiều cao khác */
+      gap: 30px; /* Khoảng cách đều giữa các nút */
+      margin: 40px 0;
+      flex-wrap: wrap; /* Responsive nếu màn hình nhỏ */
+    }
+
+    .button-container {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 30px; /* Tăng padding để đầy đặn hơn */
+      border-radius: 20px; /* Bo góc lớn hơn */
+      width: 220px; /* Chiều rộng cố định để đều hàng */
+      text-align: center;
+      min-height: 200px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2); /* Shadow mạnh hơn */
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px); /* Hiệu ứng kính mờ */
+      flex: 0 0 auto; /* Không co giãn, giữ kích thước cố định */
+    }
+
+    .button-container.game-container {
+      min-height: 280px; /* Tăng chiều cao cho phần game có thêm nội dung */
+      background-color: rgba(255, 255, 255, 0.05); /* Giống style cũ của game-section */
+      /* Không thay đổi width để giữ thẳng hàng ngang */
+    }
+
+    .button-container::before {
+      content: "⭐"; /* Icon trang trí */
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      font-size: 24px;
+      opacity: 0.8;
+      animation: sparkle 2s infinite alternate;
+    }
+
+    .button-container::after {
+      content: "🌟"; /* Icon trang trí */
+      position: absolute;
+      bottom: 15px;
+      right: 15px;
+      font-size: 24px;
+      opacity: 0.8;
+      animation: sparkle 2s infinite alternate 1s; /* Delay để luân phiên */
+    }
+
+    .button-container.game-container::before,
+    .button-container.game-container::after {
+      display: none; /* Ẩn stars cho game để gọn hơn */
+    }
+
+    @keyframes sparkle {
+      0% { opacity: 0.8; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .button-container:hover {
+      transform: translateY(-8px) scale(1.02); /* Hover mượt hơn */
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .button-container .btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-weight: bold;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 16px;
+      margin-top: 15px;
+      width: 100%;
+      max-width: 180px;
+    }
+
+    .button-container .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .button-desc {
+      margin-top: 20px;
+      font-size: 14px;
+      color: #f0f0f0;
+      line-height: 1.6;
+      padding: 0 15px;
+      word-wrap: break-word;
+      opacity: 0.9;
+    }
+
+    .button-container.game-container h3 {
+      margin: 0 0 10px 0;
+      color: #fff;
+      font-size: 1.1rem;
+      opacity: 0.95;
+    }
+
+    .button-container.game-container p.intro {
+      color: #f0f0f0;
+      font-size: 14px;
+      margin: 0 0 20px 0;
+      opacity: 0.9;
+    }
+
+    /* Thêm tiêu đề phụ vui vẻ */
+    .sub-lead {
+      text-align: center;
+      font-size: 1.2rem;
+      color: #fff;
+      margin: 20px 0;
+      opacity: 0.95;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      animation: fadeInUp 1s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 0.95; transform: translateY(0); }
+    }
+
+    /* Điều chỉnh container chính */
+    .container {
+      text-align: center;
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 25px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(15px);
+      max-width: 800px;
+      width: 90%;
+    }
+
+    /* ===== CSS CHO NÚT TRÒ CHƠI (ĐÃ TÍCH HỢP VÀO CONTAINER) ===== */
+    .game-btn {
+      display: inline-block;
+      padding: 15px 30px; /* Giảm padding để vừa container nhỏ hơn */
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+      color: white;
+      font-size: 18px; /* Giảm size một chút */
+      font-weight: bold;
+      text-decoration: none;
+      border-radius: 25px; /* Giảm border-radius để vừa */
+      box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      border: none;
+      margin: 10px 0;
+      width: 100%;
+      max-width: 160px;
+    }
+    .game-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+    .game-btn:hover::before {
+      left: 100%;
+    }
+    .game-btn:hover {
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(255, 107, 107, 0.5);
+      background: linear-gradient(135deg, #ee5a24 0%, #ff6b6b 100%);
+    }
+    .game-btn:active {
+      transform: translateY(-2px) scale(1.02);
+    }
+    .game-btn .icon {
+      margin-right: 10px;
+      font-size: 24px; /* Giảm size icon */
+      display: inline-block;
+      animation: bounce 0.6s infinite alternate;
+    }
+    @keyframes bounce {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-5px); }
+    }
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+    }
+    .game-btn.clicked {
+      animation: successGlow 0.5s ease-out;
+    }
+    @keyframes successGlow {
+      0% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+      50% { box-shadow: 0 0 40px rgba(255, 215, 0, 1); }
+      100% { box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3); }
+    }
+    .game-desc {
+      color: #f0f0f0;
+      font-size: 14px;
+      margin-top: 15px;
+      opacity: 0.9;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+  
+
+  <!-- Canvas cho confetti (ẩn mặc định) -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="container">
+    <h1>Chọn Tùy Chọn</h1>
+    <p class="lead">
+      Bạn đã chọn môn học. Hãy chọn tiếp theo!
+    </p>
+    <p class="sub-lead">Hãy khám phá và học tập thật vui vẻ nhé! 🎈</p>
+
+    <div class="choice-buttons">
+      <div class="button-container">
+        <button id="infoBtn" class="btn">Thông tin</button>
+        <p class="button-desc">Khám phá kiến thức cơ bản và nâng cao về môn học đã chọn...</p>
+      </div>
+      <div class="button-container game-container">
+        <h3>🎮 Chơi Trò Chơi Ngẫu Nhiên</h3>
+        <p class="intro">(Sẽ chuyển đến quiz ngẫu nhiên từ Vật Lý, Hóa Học, Sinh Học hoặc Địa Lí)</p>
+        <button id="gameBtn" class="game-btn">
+          <span class="icon">🎲</span>Chơi Ngay!
+        </button>
+      </div>
+      <div class="button-container">
+        <button id="exerciseBtn" class="btn">Bài tập</button>
+        <p class="button-desc">Thực hành với loạt bài tập đa dạng từ cơ bản đến nâng cao...</p>
+      </div>
+    </div>
+
+    <!-- Ô vui vẻ chứa nút trở lại trang chủ - Đã căn giữa rõ ràng hơn -->
+    <div class="fun-box">
+      <button class="btn" onclick="window.location.href='trangchu.html'">Trở lại trang chủ</button>
+    </div>
+  </div>
+
+<script>
+  // Khởi tạo canvas cho confetti
+  const confettiCanvas = document.getElementById('confettiCanvas');
+  const ctx = confettiCanvas.getContext('2d');
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  let confettiParticles = [];
+
+  // Resize canvas khi window thay đổi
+  window.addEventListener('resize', () => {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+  });
+
+  function createConfetti() {
+    confettiCanvas.style.display = 'block';
+    for (let i = 0; i < 100; i++) {
+      confettiParticles.push({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+        size: Math.random() * 5 + 2,
+        speedX: Math.random() * 3 - 1.5,
+        speedY: Math.random() * 3 + 2,
+        color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+        rotation: Math.random() * 360,
+        rotSpeed: Math.random() * 5 - 2.5
+      });
+    }
+    animateConfetti();
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    confettiParticles.forEach((p, i) => {
+      p.x += p.speedX;
+      p.y += p.speedY;
+      p.rotation += p.rotSpeed;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+      if (p.y > confettiCanvas.height) confettiParticles.splice(i, 1);
+    });
+    if (confettiParticles.length > 0) {
+      requestAnimationFrame(animateConfetti);
+    } else {
+      confettiCanvas.style.display = 'none';
+    }
+  }
+
+  // Xử lý click nút trò chơi
+  function startGame() {
+    const gameBtn = document.getElementById('gameBtn');
+    if (!gameBtn) return;
+
+    gameBtn.classList.add('clicked');
+    gameBtn.innerHTML = '<span class="icon">✨</span>Đang tải trò chơi...';
+
+    // Hiệu ứng glow và confetti
+    createConfetti();
+
+    // Delay ngắn rồi chuyển hướng đến quizz.html
+    setTimeout(() => {
+      window.location.href = 'quizz.html';
+    }, 1500);
+
+    // Reset nút sau 2s
+    setTimeout(() => {
+      gameBtn.classList.remove('clicked');
+      gameBtn.innerHTML = '<span class="icon">🎲</span>Chơi Ngay!';
+    }, 2000);
+  }
+
+  // Lấy subject từ query param
+  const urlParams = new URLSearchParams(window.location.search);
+  const subjectKey = urlParams.get('subject');
+
+  if (subjectKey) {
+    const infoFileMap = {
+      vatly: "ttvatly.html", // Thay bằng link thật của bạn
+      hoahoc: "tthoahoc.html",
+      sinhhoc: "ttsinhhoc.html",
+      datkhi: "ttkhoahoctraidat.html"
+    };
+    const quizFileMap = {
+      vatly: "quiz_vatly.html", // Thay bằng link web bài tập của bạn
+      hoahoc: "quiz_hoahoc.html",
+      sinhhoc: "quiz_sinhhoc.html",
+      datkhi: "quiz_datkhi.html"
+    };
+
+    let infoFile = infoFileMap[subjectKey] || `${subjectKey}.html`;
+    let quizFile = quizFileMap[subjectKey] || `quiz_${subjectKey}.html`;
+
+    document.getElementById('infoBtn').onclick = () => { window.location.href = infoFile; };
+    document.getElementById('exerciseBtn').onclick = () => { window.location.href = quizFile; };
+  } else {
+    alert('Không tìm thấy môn học. Quay lại trang chủ.');
+    window.location.href = 'trangchu.html';
+  }
+
+  // Gán sự kiện cho nút trò chơi
+  document.getElementById('gameBtn').addEventListener('click', startGame);
+</script>
+
+</body>
+</html>

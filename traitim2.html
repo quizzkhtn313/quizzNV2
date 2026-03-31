@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💖 TRÁI TIM SIÊU TO CHUYỂN ĐỘNG 💖</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #ff006e, #fb5607, #ffbe0b, #8338ec, #3a86ff);
+            background-size: 500% 500%;
+            animation: bgShift 18s ease infinite;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+            position: relative;
+        }
+
+        @keyframes bgShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* TRÁI TIM SIÊU TO */
+        .big-heart {
+            font-size: 520px;
+            line-height: 1;
+            cursor: pointer;
+            user-select: none;
+            animation: 
+                heartbeat 0.85s infinite ease-in-out,
+                floatBig 6s ease-in-out infinite,
+                superGlow 2.2s ease-in-out infinite alternate,
+                rainbowHue 8s linear infinite;
+            filter: drop-shadow(0 0 80px #ff1493) drop-shadow(0 0 160px #ff69b4);
+            transition: transform 0.2s;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1) rotate(-5deg); }
+            50%      { transform: scale(1.28) rotate(5deg); }
+        }
+
+        @keyframes floatBig {
+            0%, 100% { transform: translateY(0px); }
+            50%      { transform: translateY(-70px); }
+        }
+
+        @keyframes superGlow {
+            from { filter: drop-shadow(0 0 80px #ff1493) drop-shadow(0 0 160px #ff69b4); }
+            to   { filter: drop-shadow(0 0 140px #ff1493) drop-shadow(0 0 280px #ff69b4); }
+        }
+
+        @keyframes rainbowHue {
+            0%   { filter: hue-rotate(0deg) saturate(2); }
+            100% { filter: hue-rotate(360deg) saturate(2.8); }
+        }
+
+        /* TEXT SIÊU LUNG LINH */
+        .love-text {
+            font-size: 4.8rem;
+            font-weight: 900;
+            color: #fff;
+            margin-top: -120px;
+            text-shadow: 
+                0 0 20px #fff,
+                0 0 40px #ff1493,
+                0 0 80px #c026d3,
+                0 0 140px #ff006e;
+            animation: textGlow 2.8s ease-in-out infinite alternate;
+            letter-spacing: 8px;
+        }
+
+        @keyframes textGlow {
+            from { text-shadow: 0 0 30px #fff, 0 0 60px #ff1493; transform: scale(0.95); }
+            to   { text-shadow: 0 0 60px #fff, 0 0 120px #ff1493, 0 0 180px #c026d3; transform: scale(1.05); }
+        }
+
+        /* CONTAINER CHO TRÁI TIM NHỎ */
+        .hearts-rain {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .small-heart {
+            position: absolute;
+            font-size: 32px;
+            opacity: 0.85;
+            animation: flyUp linear forwards;
+            filter: drop-shadow(0 0 8px #fff);
+        }
+
+        @keyframes flyUp {
+            to {
+                transform: translateY(-120vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-rain" id="rain"></div>
+
+    <div class="container">
+        <div class="big-heart" id="mainHeart">❤️</div>
+        <div class="love-text">YÊU EM<br>NHẤT TRÊN ĐỜI 💖</div>
+    </div>
+
+    <script>
+        const rainContainer = document.getElementById('rain');
+        const mainHeart = document.getElementById('mainHeart');
+
+        // TẠO MƯA TRÁI TIM BAY LÊN (rất nhiều hiệu ứng)
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('small-heart');
+            heart.textContent = ['❤️','💖','💗','💓','💕'][Math.floor(Math.random()*5)];
+            
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.bottom = '-60px';
+            heart.style.fontSize = (Math.random() * 28 + 22) + 'px';
+            heart.style.animationDuration = (Math.random() * 6 + 7) + 's';
+            heart.style.opacity = Math.random() * 0.6 + 0.5;
+            
+            rainContainer.appendChild(heart);
+            
+            // Xóa sau khi bay lên xong
+            setTimeout(() => heart.remove(), 15000);
+        }
+
+        // Mưa liên tục
+        setInterval(() => {
+            for (let i = 0; i < 3; i++) {
+                createHeart();
+            }
+        }, 180);
+
+        // Tạo sẵn 25 trái tim đầu tiên
+        for (let i = 0; i < 25; i++) {
+            setTimeout(createHeart, i * 90);
+        }
+
+        // CLICK TRÁI TIM TO → NỔ TUNG 60 TRÁI TIM (hiệu ứng cực mạnh)
+        mainHeart.addEventListener('click', (e) => {
+            // Làm trái tim to giật mạnh
+            mainHeart.style.transform = 'scale(1.6)';
+            setTimeout(() => mainHeart.style.transform = '', 220);
+
+            const rect = mainHeart.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2 - 80;
+
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const burst = document.createElement('div');
+                    burst.classList.add('small-heart');
+                    burst.textContent = ['❤️','💖','💗','💓','💕'][Math.floor(Math.random()*5)];
+                    burst.style.left = (centerX + (Math.random() - 0.5) * 280) + 'px';
+                    burst.style.top = (centerY + (Math.random() - 0.5) * 180) + 'px';
+                    burst.style.fontSize = (Math.random() * 34 + 26) + 'px';
+                    burst.style.animationDuration = (Math.random() * 1.8 + 1.6) + 's';
+                    rainContainer.appendChild(burst);
+                    
+                    setTimeout(() => burst.remove(), 4000);
+                }, i * 8);
+            }
+        });
+
+        // Double click đổi màu trái tim to (thêm vui)
+        mainHeart.addEventListener('dblclick', () => {
+            mainHeart.style.filter = 'hue-rotate(' + Math.random()*360 + 'deg) saturate(3)';
+            setTimeout(() => mainHeart.style.filter = '', 1200);
+        });
+
+        // Nhấn giữ trái tim to sẽ rung mạnh
+        mainHeart.addEventListener('mousedown', () => {
+            mainHeart.style.animationDuration = '0.4s';
+        });
+        mainHeart.addEventListener('mouseup', () => {
+            mainHeart.style.animationDuration = '0.85s';
+        });
+    </script>
+</body>
+</html>

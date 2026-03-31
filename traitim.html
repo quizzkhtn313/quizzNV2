@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Creative Quiz — Trang chủ</title>
+  <link rel="stylesheet" href="csss.css" />
+  <script src="https://js.puter.com/v2/"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+  <style>
+    /* ==================== CSS CŨ CỦA BẠN (GIỮ NGUYÊN) ==================== */
+    .progress-bar {
+      width: 100%; height: 8px; background: rgba(255,255,255,0.1);
+      border-radius: 4px; margin-top: 8px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #60a5fa, #3b82f6);
+      border-radius: 4px; transition: width 0.3s ease;
+    }
+    .progress-fill::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .chat-btn {
+      position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px;
+      border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none; color: white; font-size: 24px; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(102,126,234,0.4); z-index: 1000;
+      animation: pulse 2s infinite;
+    }
+    .chat-btn:hover { transform: scale(1.1) rotate(5deg); }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(102,126,234,0.7); }
+      70% { box-shadow: 0 0 0 20px rgba(102,126,234,0); }
+      100% { box-shadow: 0 0 0 0 rgba(102,126,234,0); }
+    }
+
+    .chatbox {
+      position: fixed; bottom: 90px; right: 20px; width: 350px; height: 500px;
+      background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      overflow: hidden; transform: translateY(100%) scale(0.9); opacity: 0;
+      transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94); z-index: 999; display: none;
+    }
+    .chatbox.show {
+      display: block; transform: translateY(0) scale(1); opacity: 1;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;
+      padding: 16px; text-align: center; font-weight: bold; position: relative;
+    }
+    .close-chat {
+      position: absolute; top: 12px; right: 12px; background: none; border: none;
+      color: white; font-size: 20px; cursor: pointer;
+    }
+
+    .messages {
+      height: 320px; overflow-y: auto; padding: 16px; background: #f8fafc;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .message {
+      max-width: 80%; padding: 10px 14px; border-radius: 18px;
+      animation: slideIn 0.3s ease-out; word-wrap: break-word;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .message.user {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white; align-self: flex-end; margin-left: auto;
+    }
+    .message.ai {
+      background: white; color: #334155; border: 1px solid #e2e8f0;
+      align-self: flex-start; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .chat-input {
+      display: flex; padding: 16px; background: white; gap: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .chat-input input {
+      flex: 1; padding: 12px 16px; border: 1px solid #e2e8f0;
+      border-radius: 24px; outline: none; font-size: 14px;
+    }
+    .chat-send {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none; color: white; width: 40px; height: 40px;
+      border-radius: 50%; cursor: pointer;
+    }
+
+    /* Neon + Particle */
+    body { background: #0b0b1f; position: relative; overflow: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(circle 900px at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(103,232,249,0.18), transparent 65%);
+      pointer-events: none; z-index: 1; mix-blend-mode: screen;
+    }
+    #bgCanvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
+    }
+
+    .container h1 {
+      font-family: 'Orbitron', sans-serif; font-size: 6.8rem; font-weight: 900;
+      background: linear-gradient(90deg, #67e8f9, #ffffff, #c026d3);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(103,232,249,0.9), 0 0 60px rgba(192,38,211,0.7);
+      animation: titleGlow 4s ease-in-out infinite alternate;
+    }
+    @keyframes titleGlow {
+      from { text-shadow: 0 0 30px #67e8f9, 0 0 60px #c026d3; }
+      to   { text-shadow: 0 0 50px #67e8f9, 0 0 90px #c026d3, 0 0 140px #a855f7; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+  <div class="neon-cursor" id="neonCursor"></div>
+
+  <!-- Nút đăng nhập -->
+  <button class="login-btn" onclick="window.location.href='login.html'">Đăng nhập</button>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="profile card">
+      <img src="https://i.pinimg.com/736x/6d/b7/0e/6db70ea8cc222598a89d17de720e7433.jpg" alt="Avatar" class="avatar">
+      <h3 id="playerName">Tên người chơi</h3>
+      <p class="level">Cấp độ: <span id="levelSpan">1</span> <span class="level-icon">⭐</span></p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+      <div class="progress-text" id="progressText">0 / 100 XP</div>
+    </div>
+
+    <div class="card">
+      <h4>🏆 Thành tựu</h4>
+      <div class="achievement">100 câu đúng 🎯</div>
+      <div class="achievement">Hoàn thành 5 quiz liên tiếp 🔥</div>
+      <div class="achievement">Thành viên 1 tháng 🎉</div>
+    </div>
+
+    <div class="card">
+      <h4>📊 Thống kê</h4>
+      <div class="stat"><b>Tổng điểm:</b> 2560</div>
+      <div class="stat"><b>Thời gian chơi:</b> 12h</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>Creative Quiz</h1>
+    <p class="lead">Ôn tập Khoa học Tự nhiên — chọn chủ đề bạn muốn học ngay</p>
+
+    <div class="search-row">
+      <div class="search-box" id="searchBox">
+        <div class="search-icon">🔎</div>
+        <input id="searchInput" class="search-input" type="text" 
+               placeholder="Bấm vào ô tìm kiếm để chọn môn học (Vật lý, Hóa học, Sinh học...)." autocomplete="off" />
+        <button id="goBtn" class="btn">Bắt đầu</button>
+      </div>
+
+      <div id="defaultBoards" class="default-boards">
+        <div class="board"><h3>📖 Hướng dẫn sử dụng</h3><p>Bấm vào ô tìm kiếm để chọn môn học.</p></div>
+        <div class="board"><h3>🤔 Không biết chọn gì?</h3><p>Chọn ngẫu nhiên một môn để thử.</p></div>
+        <div class="board"><h3>🎮 Chọn chơi thử</h3><p>Bấm "Bắt đầu" mà không gõ gì.</p></div>
+      </div>
+
+      <div id="results" class="results" aria-hidden="true">
+        <div class="card" data-key="vatly"><div class="title">🔭 Vật Lý</div><div class="desc">Cơ học, điện — lớp 9</div></div>
+        <div class="card" data-key="hoahoc"><div class="title">⚗️ Hóa Học</div><div class="desc">Nguyên tử, phản ứng</div></div>
+        <div class="card" data-key="sinhhoc"><div class="title">🧬 Sinh Học</div><div class="desc">Sinh vật & cơ chế</div></div>
+        <div class="card" data-key="datkhi"><div class="title">🌍 Khoa học Trái Đất</div><div class="desc">Địa chất, môi trường</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nút Chat Grok -->
+  <button id="chatBtn" class="chat-btn" title="Hỏi Grok AI">💬</button>
+
+  <!-- Chatbox Grok AI -->
+  <div id="chatbox" class="chatbox">
+    <div class="chat-header">
+      <h4>🤖 Grok AI - Trợ lý học tập</h4>
+      <button class="close-chat" title="Đóng">&times;</button>
+    </div>
+    <div class="messages" id="messages">
+      <div class="message ai">
+        Chào bạn! Mình là Grok.<br>
+        Hỏi mình bất cứ điều gì về Vật lý, Hóa học, Sinh học hay Khoa học Trái Đất nhé!
+      </div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Nhập câu hỏi của bạn...">
+      <button id="chatSend" class="chat-send">→</button>
+    </div>
+  </div>
+
+<script>
+// ====================== SCRIPT CHÍNH (ĐÃ SỬA SẠCH) ======================
+
+// Phần quản lý người dùng và sidebar
+function getUserStats(user) {
+  const key = `playerStats_${user}`;
+  let statsStr = localStorage.getItem(key);
+  let stats = null;
+
+  if (!statsStr) {
+    const now = Date.now();
+    stats = { totalCorrect: 0, totalWrong: 0, totalQuizzes: 0, quizStreak: 0,
+              totalPoints: 0, playTime: 0, firstPlayDate: now, currentStreakDate: now };
+    localStorage.setItem(key, JSON.stringify(stats));
+  } else {
+    try { stats = JSON.parse(statsStr); } catch(e) { stats = null; }
+    if (!stats) {
+      const now = Date.now();
+      stats = { totalCorrect: 0, totalWrong: 0, totalQuizzes: 0, quizStreak: 0,
+                totalPoints: 0, playTime: 0, firstPlayDate: now, currentStreakDate: now };
+      localStorage.setItem(key, JSON.stringify(stats));
+    }
+  }
+  return stats;
+}
+
+function updateAchievements(stats) {
+  const achievements = document.querySelectorAll('.achievement');
+  achievements[0].textContent = `${stats.totalCorrect || 0} câu đúng`;
+  achievements[1].textContent = `Hoàn thành ${stats.quizStreak || 0} quiz liên tiếp`;
+  const days = Math.floor((Date.now() - (stats.firstPlayDate || Date.now())) / (86400000));
+  achievements[2].textContent = `Thành viên ${days} ngày`;
+}
+
+function updateSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const currentUser = localStorage.getItem('currentUser');
+  if (!currentUser) {
+    sidebar.style.display = 'none';
+    return;
+  }
+  sidebar.style.display = 'flex';
+
+  const s = getUserStats(currentUser);
+  document.getElementById('playerName').textContent = currentUser;
+
+  const level = Math.floor((s.totalPoints || 0) / 100) + 1;
+  document.getElementById('levelSpan').textContent = level;
+
+  const xp = (s.totalPoints || 0) % 100;
+  document.getElementById('progressFill').style.width = xp + '%';
+  document.getElementById('progressText').textContent = `${xp} / 100 XP`;
+
+  updateAchievements(s);
+}
+
+// Tìm kiếm và chuyển trang
+const searchInput = document.getElementById('searchInput');
+const searchBox = document.getElementById('searchBox');
+const results = document.getElementById('results');
+const cards = results.querySelectorAll('.card');
+const goBtn = document.getElementById('goBtn');
+const defaultBoards = document.getElementById('defaultBoards');
+
+function norm(s) {
+  return (s || '').toString().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w\s]/g, '').trim();
+}
+
+function showResults() {
+  defaultBoards.style.display = 'none';
+  results.style.display = '';
+  results.classList.add('show');
+}
+
+function showDefault() {
+  results.classList.remove('show');
+  defaultBoards.style.display = 'flex';
+}
+
+function filterCards(keyword) {
+  const k = norm(keyword).replace(/\s+/g, '');
+  if (!k) { cards.forEach(c => c.style.display = 'block'); return; }
+  cards.forEach(card => {
+    const keyNorm = norm(card.dataset.key).replace(/\s+/g, '');
+    const titleNorm = norm(card.querySelector('.title').textContent).replace(/\s+/g, '');
+    card.style.display = (keyNorm === k || titleNorm === k) ? 'block' : 'none';
+  });
+}
+
+searchInput.addEventListener('input', () => {
+  filterCards(searchInput.value);
+  if (searchInput.value.trim() === "") showResults();
+  else showResults();
+});
+
+searchBox.addEventListener('click', () => searchInput.focus());
+
+document.addEventListener('click', (e) => {
+  if (!searchBox.contains(e.target) && !results.contains(e.target)) {
+    showDefault();
+  }
+});
+
+cards.forEach(card => {
+  card.addEventListener('click', () => {
+    searchInput.value = card.querySelector('.title').textContent;
+    showDefault();
+  });
+});
+
+goBtn.addEventListener('click', () => {
+  let subjectKey = null;
+  const inputVal = norm(searchInput.value);
+
+  cards.forEach(card => {
+    if (norm(card.dataset.key) === inputVal || norm(card.querySelector('.title').textContent) === inputVal) {
+      subjectKey = card.dataset.key;
+    }
+  });
+
+  if (subjectKey) {
+    window.location.href = 'choice.html?subject=' + subjectKey;
+  } else {
+    alert('Không tìm thấy chủ đề. Hãy chọn từ danh sách bên dưới.');
+  }
+});
+
+// ====================== GROK AI CHATBOX ======================
+const chatBtn = document.getElementById('chatBtn');
+const chatbox = document.getElementById('chatbox');
+const closeChat = document.querySelector('.close-chat');
+const messages = document.getElementById('messages');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+
+chatBtn.addEventListener('click', () => chatbox.classList.toggle('show'));
+closeChat.addEventListener('click', () => chatbox.classList.remove('show'));
+
+function addMessage(text, isUser = false) {
+  const msg = document.createElement('div');
+  msg.className = `message ${isUser ? 'user' : 'ai'}`;
+  msg.innerHTML = text;
+  messages.appendChild(msg);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+
+  addMessage(text, true);
+  chatInput.value = '';
+  chatSend.disabled = true;
+  chatSend.textContent = '⏳';
+
+  const thinking = document.createElement('div');
+  thinking.className = 'message ai';
+  thinking.textContent = 'Grok đang suy nghĩ...';
+  messages.appendChild(thinking);
+  messages.scrollTop = messages.scrollHeight;
+
+  try {
+    const prompt = `Bạn là Grok, trợ lý học tập thân thiện dành cho học sinh Việt Nam.
+Chuyên hỗ trợ Vật lý, Hóa học, Sinh học, Khoa học Trái Đất.
+Trả lời rõ ràng, dễ hiểu, có ví dụ nếu cần.
+
+Câu hỏi: ${text}`;
+
+    const response = await puter.ai.chat(prompt, { model: "x-ai/grok-4-1-fast" });
+
+    thinking.remove();
+    const answer = response.message.content || "Xin lỗi, mình chưa trả lời được câu này.";
+    addMessage(answer);
+
+  } catch (err) {
+    thinking.remove();
+    addMessage("❌ Có lỗi khi kết nối với Grok. Vui lòng thử lại.");
+    console.error(err);
+  } finally {
+    chatSend.disabled = false;
+    chatSend.textContent = '→';
+  }
+}
+
+chatSend.addEventListener('click', sendMessage);
+chatInput.addEventListener('keypress', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+document.addEventListener('click', e => {
+  if (!chatbox.contains(e.target) && !chatBtn.contains(e.target)) {
+    chatbox.classList.remove('show');
+  }
+});
+
+// ====================== PARTICLE + NEON CURSOR ======================
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+
+window.addEventListener('resize', () => {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+});
+
+const mouse = { x: w/2, y: h/2 };
+
+document.addEventListener('mousemove', e => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+  document.documentElement.style.setProperty('--mouse-x', e.clientX + 'px');
+  document.documentElement.style.setProperty('--mouse-y', e.clientY + 'px');
+  document.getElementById('neonCursor').style.left = e.clientX + 'px';
+  document.getElementById('neonCursor').style.top = e.clientY + 'px';
+});
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * w;
+    this.y = Math.random() * h;
+    this.size = Math.random() * 2.2 + 0.8;
+    this.speedX = Math.random() * 1 - 0.5;
+    this.speedY = Math.random() * 1 - 0.5;
+  }
+  update() {
+    this.x += this.speedX; this.y += this.speedY;
+    const dx = mouse.x - this.x, dy = mouse.y - this.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 170 && dist > 0) {
+      const force = (170 - dist) / 170;
+      this.speedX += (dx / dist) * force * 1.8;
+      this.speedY += (dy / dist) * force * 1.8;
+    }
+    this.speedX *= 0.975; this.speedY *= 0.975;
+    if (this.x < 0 || this.x > w) this.speedX *= -1;
+    if (this.y < 0 || this.y > h) this.speedY *= -1;
+  }
+  draw() {
+    ctx.fillStyle = 'rgba(103, 232, 249, 0.92)';
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+let particles = [];
+for (let i = 0; i < 130; i++) particles.push(new Particle());
+
+function animate() {
+  ctx.fillStyle = 'rgba(11, 11, 31, 0.15)';
+  ctx.fillRect(0, 0, w, h);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Khởi tạo
+updateSidebar();
+</script>
+
+  <!-- Nút Shop -->
+  <a href="shop.html" id="shop-cart-button" title="Đi tới Shop">
+    <svg width="68" height="68" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <!-- SVG shop của bạn giữ nguyên -->
+    </svg>
+  </a>
+
+</body>
+</html>
